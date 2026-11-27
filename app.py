@@ -171,164 +171,114 @@ if uploaded_file:
             st.warning("No records match your filters.")
             st.stop()
 
-        # VISUALIZATION
-        st.header("📊 Advanced Data Visualization")
+       
+# MULTIPLE GRAPH DASHBOARD
+st.header("📊 Custom Multi-Graph Dashboard")
 
-        numeric_columns = df.select_dtypes(
-            include="number"
-        ).columns.tolist()
+numeric_columns = df.select_dtypes(include="number").columns.tolist()
+all_columns = list(df.columns)
 
-        all_columns = list(df.columns)
+if numeric_columns:
 
-        if numeric_columns:
+    number_of_charts = st.number_input(
+        "How many graphs do you want?",
+        min_value=1,
+        max_value=12,
+        value=4,
+        step=1
+    )
+
+    layout_columns = st.selectbox(
+        "Choose Dashboard Layout",
+        [1, 2, 3],
+        index=1,
+        format_func=lambda x: f"{x} Column(s)"
+    )
+
+    chart_types = [
+        "Bar Chart",
+        "Line Chart",
+        "Area Chart",
+        "Pie Chart",
+        "Doughnut Chart",
+        "Scatter Plot",
+        "Histogram",
+        "Box Plot",
+        "Violin Plot"
+    ]
+
+    for i in range(int(number_of_charts)):
+
+        if i % layout_columns == 0:
+            chart_columns = st.columns(layout_columns)
+
+        with chart_columns[i % layout_columns]:
+
+            st.subheader(f"Graph {i + 1}")
 
             chart_type = st.selectbox(
-                "Select Graph Type",
-                [
-                    "Bar Chart",
-                    "Line Chart",
-                    "Area Chart",
-                    "Pie Chart",
-                    "Doughnut Chart",
-                    "Scatter Plot",
-                    "Histogram",
-                    "Box Plot",
-                    "Violin Plot",
-                    "Treemap",
-                    "Sunburst",
-                    "Heatmap (Correlation)"
-                ]
+                "Graph Type",
+                chart_types,
+                key=f"chart_type_{i}"
             )
 
-            if chart_type == "Heatmap (Correlation)":
+            x_axis = st.selectbox(
+                "X Axis",
+                all_columns,
+                key=f"x_axis_{i}"
+            )
 
-                if len(numeric_columns) >= 2:
-                    correlation = df[numeric_columns].corr()
+            y_axis = st.selectbox(
+                "Y Axis",
+                numeric_columns,
+                key=f"y_axis_{i}"
+            )
 
-                    fig = px.imshow(
-                        correlation,
-                        text_auto=".2f",
-                        aspect="auto",
-                        color_continuous_scale="RdBu_r",
-                        title="Correlation Heatmap"
-                    )
+            if chart_type == "Bar Chart":
+                fig = px.bar(df, x=x_axis, y=y_axis)
 
-                    st.plotly_chart(
-                        fig,
-                        use_container_width=True
-                    )
-                else:
-                    st.warning(
-                        "Heatmap needs at least two numeric columns."
-                    )
+            elif chart_type == "Line Chart":
+                fig = px.line(df, x=x_axis, y=y_axis)
 
-            else:
-                x_axis = st.selectbox(
-                    "Select X Axis / Category",
-                    all_columns
+            elif chart_type == "Area Chart":
+                fig = px.area(df, x=x_axis, y=y_axis)
+
+            elif chart_type == "Pie Chart":
+                fig = px.pie(df, names=x_axis, values=y_axis)
+
+            elif chart_type == "Doughnut Chart":
+                fig = px.pie(
+                    df,
+                    names=x_axis,
+                    values=y_axis,
+                    hole=0.5
                 )
 
-                y_axis = st.selectbox(
-                    "Select Y Axis / Numeric Value",
-                    numeric_columns
+            elif chart_type == "Scatter Plot":
+                fig = px.scatter(df, x=x_axis, y=y_axis)
+
+            elif chart_type == "Histogram":
+                fig = px.histogram(df, x=y_axis)
+
+            elif chart_type == "Box Plot":
+                fig = px.box(df, x=x_axis, y=y_axis)
+
+            elif chart_type == "Violin Plot":
+                fig = px.violin(
+                    df,
+                    x=x_axis,
+                    y=y_axis,
+                    box=True
                 )
 
-                if chart_type == "Histogram":
-                    fig = px.histogram(
-                        df,
-                        x=y_axis,
-                        title=f"Distribution of {y_axis}"
-                    )
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
 
-                elif chart_type == "Bar Chart":
-                    fig = px.bar(
-                        df,
-                        x=x_axis,
-                        y=y_axis,
-                        title=f"{y_axis} by {x_axis}"
-                    )
+else:
+    st.info("No numeric columns available for graphs.")
 
-                elif chart_type == "Line Chart":
-                    fig = px.line(
-                        df,
-                        x=x_axis,
-                        y=y_axis,
-                        title=f"{y_axis} Trend"
-                    )
-
-                elif chart_type == "Area Chart":
-                    fig = px.area(
-                        df,
-                        x=x_axis,
-                        y=y_axis,
-                        title=f"{y_axis} Area Analysis"
-                    )
-
-                elif chart_type == "Pie Chart":
-                    fig = px.pie(
-                        df,
-                        names=x_axis,
-                        values=y_axis,
-                        title="Pie Chart"
-                    )
-
-                elif chart_type == "Doughnut Chart":
-                    fig = px.pie(
-                        df,
-                        names=x_axis,
-                        values=y_axis,
-                        hole=0.5,
-                        title="Doughnut Chart"
-                    )
-
-                elif chart_type == "Scatter Plot":
-                    fig = px.scatter(
-                        df,
-                        x=x_axis,
-                        y=y_axis,
-                        title="Scatter Plot"
-                    )
-
-                elif chart_type == "Box Plot":
-                    fig = px.box(
-                        df,
-                        x=x_axis,
-                        y=y_axis,
-                        title="Box Plot"
-                    )
-
-                elif chart_type == "Violin Plot":
-                    fig = px.violin(
-                        df,
-                        x=x_axis,
-                        y=y_axis,
-                        box=True,
-                        title="Violin Plot"
-                    )
-
-                elif chart_type == "Treemap":
-                    fig = px.treemap(
-                        df,
-                        path=[x_axis],
-                        values=y_axis,
-                        title="Treemap Analysis"
-                    )
-
-                elif chart_type == "Sunburst":
-                    fig = px.sunburst(
-                        df,
-                        path=[x_axis],
-                        values=y_axis,
-                        title="Sunburst Analysis"
-                    )
-
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
-                )
-
-        else:
-            st.info("No numeric columns available for graphs.")
 
         # DOWNLOAD
         st.header("⬇️ Export Data")
