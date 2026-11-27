@@ -298,9 +298,10 @@ if uploaded_file:
                             )
 
                     st.plotly_chart(
-                        fig,
-                        use_container_width=True
-                    )
+    fig,
+    use_container_width=True,
+    key=f"multi_graph_{i}"
+)
 
         else:
             st.info(
