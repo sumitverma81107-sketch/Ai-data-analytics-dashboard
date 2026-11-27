@@ -19,6 +19,7 @@ uploaded_file = st.file_uploader(
 
 if uploaded_file:
     try:
+        # FILE UPLOAD
         if uploaded_file.name.lower().endswith(".csv"):
             df = pd.read_csv(uploaded_file)
         elif uploaded_file.name.lower().endswith(".xlsx"):
@@ -68,6 +69,7 @@ if uploaded_file:
             st.markdown(f"**Filter: {col}**")
 
             if pd.api.types.is_numeric_dtype(original_df[col]):
+
                 numeric_data = original_df[col].dropna()
 
                 if numeric_data.empty:
@@ -79,6 +81,7 @@ if uploaded_file:
                 if minimum == maximum:
                     df = df[df[col] == minimum]
                     st.caption(f"Value: {minimum}")
+
                 else:
                     selected_range = st.slider(
                         f"Choose range for {col}",
@@ -148,6 +151,7 @@ if uploaded_file:
         st.header("🔢 Select Number of Rows")
 
         if len(df) > 0:
+
             row_limit = st.slider(
                 "How many rows do you want to display?",
                 min_value=1,
@@ -167,129 +171,142 @@ if uploaded_file:
                 use_container_width=True,
                 height=400
             )
+
         else:
             st.warning("No records match your filters.")
             st.stop()
 
-       
+        # MULTIPLE GRAPH DASHBOARD
+        st.header("📊 Custom Multi-Graph Dashboard")
 
-# MULTIPLE GRAPH DASHBOARD
-st.header("📊 Custom Multi-Graph Dashboard")
+        numeric_columns = df.select_dtypes(
+            include="number"
+        ).columns.tolist()
 
-numeric_columns = df.select_dtypes(include="number").columns.tolist()
-all_columns = list(df.columns)
+        all_columns = list(df.columns)
 
-if not df.empty and numeric_columns:
+        if not df.empty and numeric_columns:
 
-    number_of_charts = st.number_input(
-        "How many graphs do you want?",
-        min_value=1,
-        max_value=12,
-        value=4,
-        step=1
-    )
-
-    layout_columns = st.selectbox(
-        "Choose Dashboard Layout",
-        [1, 2, 3],
-        index=1,
-        format_func=lambda x: f"{x} Column(s)"
-    )
-
-    chart_types = [
-        "Bar Chart",
-        "Line Chart",
-        "Area Chart",
-        "Pie Chart",
-        "Doughnut Chart",
-        "Scatter Plot",
-        "Histogram",
-        "Box Plot",
-        "Violin Plot"
-    ]
-
-    for i in range(int(number_of_charts)):
-
-        if i % layout_columns == 0:
-            chart_columns = st.columns(layout_columns)
-
-        with chart_columns[i % layout_columns]:
-
-            st.subheader(f"📈 Graph {i + 1}")
-
-            chart_type = st.selectbox(
-                "Graph Type",
-                chart_types,
-                key=f"chart_type_{i}"
+            number_of_charts = st.number_input(
+                "How many graphs do you want?",
+                min_value=1,
+                max_value=12,
+                value=4,
+                step=1
             )
 
-            y_axis = st.selectbox(
-                "Y Axis",
-                numeric_columns,
-                key=f"y_axis_{i}"
+            layout_columns = st.selectbox(
+                "Choose Dashboard Layout",
+                [1, 2, 3],
+                index=1,
+                format_func=lambda x: f"{x} Column(s)"
             )
 
-            if chart_type == "Histogram":
-                fig = px.histogram(
-                    df,
-                    x=y_axis,
-                    title=f"Distribution of {y_axis}"
-                )
+            chart_types = [
+                "Bar Chart",
+                "Line Chart",
+                "Area Chart",
+                "Pie Chart",
+                "Doughnut Chart",
+                "Scatter Plot",
+                "Histogram",
+                "Box Plot",
+                "Violin Plot"
+            ]
 
-            else:
-                x_axis = st.selectbox(
-                    "X Axis / Category",
-                    all_columns,
-                    key=f"x_axis_{i}"
-                )
+            for i in range(int(number_of_charts)):
 
-                if chart_type == "Bar Chart":
-                    fig = px.bar(df, x=x_axis, y=y_axis)
+                if i % layout_columns == 0:
+                    chart_columns = st.columns(layout_columns)
 
-                elif chart_type == "Line Chart":
-                    fig = px.line(df, x=x_axis, y=y_axis)
+                with chart_columns[i % layout_columns]:
 
-                elif chart_type == "Area Chart":
-                    fig = px.area(df, x=x_axis, y=y_axis)
+                    st.subheader(f"📈 Graph {i + 1}")
 
-                elif chart_type == "Pie Chart":
-                    fig = px.pie(
-                        df,
-                        names=x_axis,
-                        values=y_axis
+                    chart_type = st.selectbox(
+                        "Graph Type",
+                        chart_types,
+                        key=f"chart_type_{i}"
                     )
 
-                elif chart_type == "Doughnut Chart":
-                    fig = px.pie(
-                        df,
-                        names=x_axis,
-                        values=y_axis,
-                        hole=0.5
+                    y_axis = st.selectbox(
+                        "Y Axis",
+                        numeric_columns,
+                        key=f"y_axis_{i}"
                     )
 
-                elif chart_type == "Scatter Plot":
-                    fig = px.scatter(df, x=x_axis, y=y_axis)
+                    if chart_type == "Histogram":
 
-                elif chart_type == "Box Plot":
-                    fig = px.box(df, x=x_axis, y=y_axis)
+                        fig = px.histogram(
+                            df,
+                            x=y_axis,
+                            title=f"Distribution of {y_axis}"
+                        )
 
-                elif chart_type == "Violin Plot":
-                    fig = px.violin(
-                        df,
-                        x=x_axis,
-                        y=y_axis,
-                        box=True
+                    else:
+
+                        x_axis = st.selectbox(
+                            "X Axis / Category",
+                            all_columns,
+                            key=f"x_axis_{i}"
+                        )
+
+                        if chart_type == "Bar Chart":
+                            fig = px.bar(df, x=x_axis, y=y_axis)
+
+                        elif chart_type == "Line Chart":
+                            fig = px.line(df, x=x_axis, y=y_axis)
+
+                        elif chart_type == "Area Chart":
+                            fig = px.area(df, x=x_axis, y=y_axis)
+
+                        elif chart_type == "Pie Chart":
+                            fig = px.pie(
+                                df,
+                                names=x_axis,
+                                values=y_axis
+                            )
+
+                        elif chart_type == "Doughnut Chart":
+                            fig = px.pie(
+                                df,
+                                names=x_axis,
+                                values=y_axis,
+                                hole=0.5
+                            )
+
+                        elif chart_type == "Scatter Plot":
+                            fig = px.scatter(
+                                df,
+                                x=x_axis,
+                                y=y_axis
+                            )
+
+                        elif chart_type == "Box Plot":
+                            fig = px.box(
+                                df,
+                                x=x_axis,
+                                y=y_axis
+                            )
+
+                        elif chart_type == "Violin Plot":
+                            fig = px.violin(
+                                df,
+                                x=x_axis,
+                                y=y_axis,
+                                box=True
+                            )
+
+                    st.plotly_chart(
+                        fig,
+                        use_container_width=True
                     )
 
-            st.plotly_chart(
-                fig,
-                use_container_width=True
+        else:
+            st.info(
+                "Please upload a dataset with numeric columns "
+                "to create graphs."
             )
-
-else:
-    st.info("Please upload a non-empty dataset with numeric columns.")
-
-
 
         # DOWNLOAD
         st.header("⬇️ Export Data")
